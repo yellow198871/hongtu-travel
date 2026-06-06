@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>虹途旅游 - 阅尽世间风物，启程便是虹途</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1470071459604-7b8ec44ffd0e?w=1920&q=80') center/cover no-repeat;
+      filter: brightness(0.5);
+      transform: scale(1.05);
+      transition: transform 8s ease;
+    }
+    .hero:hover .hero-bg { transform: scale(1.12); }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+      padding: 0 24px;
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 100px;
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 28px;
+      backdrop-filter: blur(4px);
+    }
+    .hero h1 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(42px, 7vw, 80px);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+    .hero h1 span { color: #f97316; }
+    .hero p {
+      font-size: clamp(16px, 2.2vw, 22px);
+      color: rgba(255,255,255,0.75);
+      font-weight: 300;
+      letter-spacing: 2px;
+      margin-bottom: 40px;
+    }
+    .hero-scroll {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.5);
+      font-size: 11px;
+      letter-spacing: 3px;
+      animation: bounce 2s infinite;
+    }
+    .hero-scroll .arrow { font-size: 18px; }
+    @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 40px;
+      transition: all 0.3s ease;
+    }
+    nav.scrolled {
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(12px);
+      padding: 12px 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-logo {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 4px;
+    }
+    .nav-logo span { color: #f97316; }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 14px;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    /* ── Destinations Section ── */
+    .section-title {
+      text-align: center;
+      padding: 80px 24px 50px;
+    }
+    .section-title h2 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .section-title p {
+      color: rgba(255,255,255,0.5);
+      font-size: 15px;
+      letter-spacing: 2px;
+    }
+    .destinations {
+      display: flex;
+      flex-direction: column;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      gap: 60px;
+    }
+
+    /* ── Destination Card ── */
+    .dest-card {
+      position: relative;
+      height: 70vh;
+      min-height: 480px;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      group: true;
+    }
+    .dest-card-img {
+      position: absolute;
+      inset: 0;
+      transition: transform 10s ease;
+    }
+    .dest-card:hover .dest-card-img { transform: scale(1.08); }
+    .dest-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.8) 100%);
+    }
+    .dest-card-content {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      padding: 48px 48px 40px;
+    }
+    .dest-card-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(4px);
+    }
+    .dest-card h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .dest-card .subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .dest-card .desc {
+      font-size: 15px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.7;
+      max-width: 500px;
+      margin-bottom: 22px;
+      font-weight: 300;
+    }
+    .dest-card .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 28px;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 100px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 2px;
+      transition: all 0.3s;
+      backdrop-filter: blur(4px);
+    }
+    .dest-card .btn:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.6);
+    }
+    .dest-card-stats {
+      position: absolute;
+      top: 28px;
+      right: 28px;
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+      backdrop-filter: blur(4px);
+      background: rgba(0,0,0,0.25);
+      padding: 8px 16px;
+      border-radius: 100px;
+    }
+    .dest-card-stats span { display: flex; align-items: center; gap: 4px; }
+
+    /* ── Feature Strip ── */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      gap: 2px;
+    }
+    .feature-item {
+      padding: 40px 32px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      transition: all 0.3s;
+    }
+    .feature-item:hover {
+      border-color: rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.02);
+    }
+    .feature-item .icon { font-size: 28px; margin-bottom: 14px; }
+    .feature-item h4 { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+    .feature-item p { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.3);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .dest-card { height: 60vh; min-height: 400px; }
+      .dest-card-content { padding: 28px 24px 24px; }
+      .dest-card-stats { top: 16px; right: 16px; }
+      .features { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .dest-card { height: 55vh; min-height: 360px; }
+      .hero h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="nav-logo">虹途<span>.</span></div>
+  <div class="nav-links">
+    <a href="#">首页</a>
+    <a href="#destinations">目的地</a>
+    <a href="#">游记</a>
+    <a href="#">攻略</a>
+    <a href="#">关于</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">HONG TU TRAVEL</div>
+    <h1>阅尽世间<span>风物</span></h1>
+    <p>启程便是虹途</p>
+  </div>
+  <div class="hero-scroll">
+    <span>SCROLL</span>
+    <span class="arrow">↓</span>
+  </div>
+</section>
+
+<!-- Destinations -->
+<section id="destinations">
+  <div class="section-title">
+    <h2>精选目的地</h2>
+    <p>每段旅程，都是一次与世界的对话</p>
+  </div>
+
+  <div class="destinations">
+
+    <!-- 新疆 -->
+    <div class="dest-card">
+      <div class="dest-card-img" style="background: url('https://images.unsplash.com/photo-1582974543916-c392dff1ce1f?w=1600&q=80') center/cover no-repeat;"></div>
+      <div class="dest-card-overlay"></div>
+      <div class="dest-card-stats">
+        <span>🏔 238篇游记</span>
+        <span>⭐ 4.9分</span>
+      </div>
+      <div class="dest-card-content">
+        <div class="dest-card-tag" style="background: rgba(249,115,22,0.25); color: #fb923c;">推荐指数 · 必去</div>
+        <h3>新疆 · 西域以北</h3>
+        <div class="subtitle">Xinjiang · 中国</div>
+        <div class="desc">
+          天山脚下的辽阔草原，喀纳斯的翡翠湖泊，独库公路的四季同框。<br>
+          这里是造物主偏爱的调色盘，每一帧都是壁纸。
+        </div>
+        <a href="#" class="btn">探索新疆 →</a>
+      </div>
+    </div>
+
+    <!-- 意大利 -->
+    <div class="dest-card">
+      <div class="dest-card-img" style="background: url('https://images.unsplash.com/photo-1534445867742-43195f401b6c?w=1600&q=80') center/cover no-repeat;"></div>
+      <div class="dest-card-overlay"></div>
+      <div class="dest-card-stats">
+        <span>🏛 312篇游记</span>
+        <span>⭐ 4.8分</span>
+      </div>
+      <div class="dest-card-content">
+        <div class="dest-card-tag" style="background: rgba(59,130,246,0.25); color: #60a5fa;">推荐指数 · 经典</div>
+        <h3>意大利 · 永恒之美</h3>
+        <div class="subtitle">Italy · 欧洲</div>
+        <div class="desc">
+          罗马的千年回响，佛罗伦萨的文艺复兴，威尼斯的水上传奇。<br>
+          在咖啡与阳光中，遇见欧洲最浪漫的灵魂。
+        </div>
+        <a href="#" class="btn">探索意大利 →</a>
+      </div>
+    </div>
+
+    <!-- 云南 -->
+    <div class="dest-card">
+      <div class="dest-card-img" style="background: url('https://images.unsplash.com/photo-1528127269322-539801943592?w=1600&q=80') center/cover no-repeat;"></div>
+      <div class="dest-card-overlay"></div>
+      <div class="dest-card-stats">
+        <span>🌸 195篇游记</span>
+        <span>⭐ 4.9分</span>
+      </div>
+      <div class="dest-card-content">
+        <div class="dest-card-tag" style="background: rgba(34,197,94,0.25); color: #4ade80;">推荐指数 · 必去</div>
+        <h3>云南 · 风花雪月</h3>
+        <div class="subtitle">Yunnan · 中国</div>
+        <div class="desc">
+          大理的苍山洱海，丽江的古城小巷，香格里拉的人间天堂。<br>
+          彩云之南，是每个人心中都有的远方。
+        </div>
+        <a href="#" class="btn">探索云南 →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Features -->
+<div class="features">
+  <div class="feature-item">
+    <div class="icon">✈</div>
+    <h4>定制行程</h4>
+    <p>专业旅行规划师为您量身打造完美路线</p>
+  </div>
+  <div class="feature-item">
+    <div class="icon">📸</div>
+    <h4>摄影领队</h4>
+    <p>资深摄影师随行，记录旅途最美瞬间</p>
+  </div>
+  <div class="feature-item">
+    <div class="icon">🎯</div>
+    <h4>小众体验</h4>
+    <p>避开人潮，探索只有当地人知道的好去处</p>
+  </div>
+</div>
+
+<footer>
+  虹途旅游 &copy; 2026 &nbsp;·&nbsp; 阅尽世间风物，启程便是虹途
+</footer>
+
+<script>
+  // Nav scroll effect
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+  // Smooth parallax on destination cards
+  document.querySelectorAll('.dest-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.querySelector('.dest-card-img').style.transform =
+        `scale(1.12) translate(${x * 12}px, ${y * 8}px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.querySelector('.dest-card-img').style.transform = 'scale(1)';
+    });
+  });
+</script>
+
+</body>
+</html>
